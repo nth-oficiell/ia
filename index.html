@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NOVA · ia</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #030014;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #eef2f8;
+            line-height: 1.5;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .universe {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .nebula {
+            position: absolute;
+            width: 200vmax;
+            height: 200vmax;
+            background: conic-gradient(from 0deg, #ff00cc10, #3333ff20, #00ffff20, #ff00cc10);
+            border-radius: 50%;
+            filter: blur(80px);
+            animation: rotateNebula 60s infinite linear;
+            top: -50vmax;
+            left: -50vmax;
+        }
+
+        @keyframes rotateNebula {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Étoiles scintillantes */
+        .stars {
+            position: absolute;
+            inset: 0;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            box-shadow: 0 0 20px white;
+            animation: twinkle 4s infinite alternate ease-in-out;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.2; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1.5); box-shadow: 0 0 40px cyan; }
+        }
+
+        .light-wave {
+            position: absolute;
+            width: 200%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #5f8eff, #ff5fb3, transparent);
+            filter: blur(5px);
+            animation: waveFlow 15s infinite linear;
+            opacity: 0.3;
+        }
+
+        @keyframes waveFlow {
+            0% { transform: translateX(-50%) translateY(0); }
+            100% { transform: translateX(0%) translateY(0); }
+        }
+
+        .particle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: rgba(150, 200, 255, 0.6);
+            border-radius: 50%;
+            filter: blur(1px);
+            animation: particleDrift 20s infinite linear;
+        }
+
+        @keyframes particleDrift {
+            0% { transform: translateY(100vh) translateX(0); opacity: 0; }
+            10% { opacity: 0.8; }
+            90% { opacity: 0.8; }
+            100% { transform: translateY(-100vh) translateX(50px); opacity: 0; }
+        }
+
+        .pulse-ring {
+            position: absolute;
+            border: 2px solid rgba(100, 150, 255, 0.3);
+            border-radius: 50%;
+            animation: pulseExpand 8s infinite ease-out;
+        }
+
+        @keyframes pulseExpand {
+            0% { width: 0; height: 0; opacity: 0.8; }
+            100% { width: 100vmax; height: 100vmax; opacity: 0; }
+        }
+
+        .app {
+            position: relative;
+            z-index: 10;
+            width: 95%;
+            max-width: 1000px;
+            height: 90vh;
+            background: rgba(8, 6, 20, 0.3);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 48px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(100, 150, 255, 0.2) inset, 0 0 100px rgba(100, 150, 255, 0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            animation: floatContainer 10s infinite alternate ease-in-out;
+        }
+
+        @keyframes floatContainer {
+            0% { transform: translateY(0) scale(1); }
+            100% { transform: translateY(-15px) scale(1.005); box-shadow: 0 40px 80px rgba(0,0,0,0.9), 0 0 0 2px rgba(150,200,255,0.3) inset, 0 0 150px rgba(100,150,255,0.5); }
+        }
+
+        .header {
+            padding: 24px 32px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: headerGlow 8s infinite;
+        }
+
+        @keyframes headerGlow {
+            0% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+            50% { transform: translate(10%, 10%) rotate(5deg); opacity: 0.5; }
+            100% { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+        }
+
+        .avatar-wrapper {
+            position: relative;
+            animation: avatarFloat 3s infinite ease-in-out;
+        }
+
+        @keyframes avatarFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .avatar-ring {
+            position: absolute;
+            inset: -4px;
+            border-radius: 20px;
+            border: 2px solid transparent;
+            background: linear-gradient(135deg, #5f8eff, #b35fff, #5f8eff) border-box;
+            -webkit-mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+            mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            animation: spinRing 4s linear infinite;
+        }
+
+        @keyframes spinRing {
+            to { transform: rotate(360deg); }
+        }
+
+        .avatar {
+            width: 52px;
+            height: 52px;
+            background: linear-gradient(145deg, #1e2b4a, #131b30);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            position: relative;
+            z-index: 2;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .title-glow {
+            font-size: 1.8rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #ffffff, #c8d6ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+            animation: titlePulse 3s infinite;
+        }
+
+        @keyframes titlePulse {
+            0%, 100% { filter: drop-shadow(0 0 10px rgba(100,150,255,0.3)); }
+            50% { filter: drop-shadow(0 0 30px rgba(150,100,255,0.6)); }
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            color: #a8bcff;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #4aff8c;
+            border-radius: 50%;
+            box-shadow: 0 0 15px #4aff8c;
+            animation: blink 1.5s infinite;
+        }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .messages {
+            flex: 1;
+            padding: 28px 32px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            scroll-behavior: smooth;
+        }
+
+        .message {
+            display: flex;
+            gap: 16px;
+            max-width: 85%;
+            animation: slideIn 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+            transform-origin: left;
+        }
+
+        @keyframes slideIn {
+            0% { opacity: 0; transform: translateX(-30px) translateY(20px) rotate(-2deg); filter: blur(5px); }
+            100% { opacity: 1; transform: translateX(0) translateY(0) rotate(0); filter: blur(0); }
+        }
+
+        .message.user {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+            animation: slideInRight 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+        }
+
+        @keyframes slideInRight {
+            0% { opacity: 0; transform: translateX(30px) translateY(20px) rotate(2deg); filter: blur(5px); }
+            100% { opacity: 1; transform: translateX(0) translateY(0) rotate(0); filter: blur(0); }
+        }
+
+        .msg-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 16px;
+            background: #1e2640;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            flex-shrink: 0;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s;
+            animation: avatarGlow 3s infinite;
+        }
+
+        .message:hover .msg-avatar {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        @keyframes avatarGlow {
+            0%, 100% { box-shadow: 0 0 10px currentColor; }
+            50% { box-shadow: 0 0 25px currentColor; }
+        }
+
+        .message.ai .msg-avatar { color: #5f8eff; }
+        .message.user .msg-avatar { color: #ff9f5f; }
+
+        .message-wrapper {
+            position: relative;
+            max-width: calc(100% - 56px);
+        }
+
+        .msg-content {
+            background: rgba(20, 25, 45, 0.7);
+            backdrop-filter: blur(10px);
+            padding: 18px 22px;
+            border-radius: 24px;
+            color: #eef4ff;
+            font-size: 1rem;
+            word-break: break-word;
+            border: 1px solid rgba(100, 150, 255, 0.2);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s;
+            animation: borderPulse 4s infinite;
+        }
+
+        @keyframes borderPulse {
+            0%, 100% { border-color: rgba(100, 150, 255, 0.2); }
+            50% { border-color: rgba(180, 130, 255, 0.5); }
+        }
+
+        .message.user .msg-content {
+            background: rgba(30, 35, 60, 0.8);
+            border-color: rgba(255, 150, 100, 0.3);
+        }
+
+        .msg-content:hover {
+            border-color: #8cb4ff;
+            box-shadow: 0 5px 25px rgba(100, 150, 255, 0.4);
+            transform: translateY(-2px) scale(1.01);
+        }
+
+        .copy-button {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #2a3455, #1a2240);
+            border: 2px solid #5f7ec0;
+            color: #ccdaff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            cursor: pointer;
+            opacity: 0;
+            transform: scale(0.8) rotate(0deg);
+            transition: all 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
+            z-index: 30;
+        }
+
+        .message-wrapper:hover .copy-button {
+            opacity: 1;
+            transform: scale(1) rotate(0deg);
+        }
+
+        .copy-button:hover {
+            background: linear-gradient(145deg, #3f5085, #2a3460);
+            border-color: #8fb4ff;
+            color: white;
+            box-shadow: 0 0 30px #5f8eff;
+            transform: scale(1.15) rotate(5deg);
+        }
+
+        .copy-button.copied {
+            background: #2e7d5e;
+            border-color: #6effb0;
+            color: white;
+            animation: copiedPop 0.3s ease-out;
+        }
+
+        @keyframes copiedPop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+
+        .msg-content strong, .msg-content b {
+            color: #ffdb7e;
+            font-weight: 600;
+        }
+
+        .msg-content em {
+            color: #b3cbff;
+            font-style: italic;
+        }
+
+        .msg-content h1, .msg-content h2, .msg-content h3 {
+            margin: 12px 0 6px 0;
+            font-weight: 600;
+            line-height: 1.3;
+            color: #ffffff;
+        }
+
+        .msg-content h1 { font-size: 1.8rem; }
+        .msg-content h2 { font-size: 1.5rem; }
+        .msg-content h3 { font-size: 1.3rem; }
+
+        .msg-content p {
+            margin: 8px 0;
+        }
+
+        .msg-content ul, .msg-content ol {
+            margin: 8px 0 8px 20px;
+        }
+
+        .msg-content li {
+            margin: 4px 0;
+        }
+
+        .msg-content code {
+            background: #1e2640;
+            padding: 2px 6px;
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9em;
+            color: #ffb86b;
+        }
+
+        .msg-content pre {
+            background: #0c1020;
+            padding: 14px;
+            border-radius: 14px;
+            overflow-x: auto;
+            margin: 12px 0;
+            border: 1px solid #354880;
+        }
+
+        .msg-content pre code {
+            background: none;
+            padding: 0;
+            color: #cad6ff;
+        }
+
+        .msg-content blockquote {
+            border-left: 4px solid #6f8eff;
+            padding-left: 16px;
+            margin: 12px 0;
+            color: #b8ceff;
+            font-style: italic;
+        }
+
+        .timestamp {
+            font-size: 0.65rem;
+            color: #6a7fb5;
+            margin-top: 8px;
+            text-align: right;
+            opacity: 0.7;
+        }
+
+        .welcome-card {
+            background: rgba(20, 25, 45, 0.6);
+            backdrop-filter: blur(10px);
+            border-radius: 48px;
+            padding: 40px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            margin: 20px 0;
+            animation: welcomeGlow 4s infinite;
+        }
+
+        @keyframes welcomeGlow {
+            0%, 100% { box-shadow: 0 0 30px rgba(100, 150, 255, 0.2); }
+            50% { box-shadow: 0 0 60px rgba(150, 100, 255, 0.4); }
+        }
+
+        .welcome-card h2 {
+            font-size: 2.5rem;
+            font-weight: 500;
+            color: #fff;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #fff, #b5ccff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .welcome-card p {
+            color: #b0c8ff;
+            font-size: 1.2rem;
+        }
+
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 24px;
+            background: rgba(20, 25, 45, 0.6);
+            backdrop-filter: blur(10px);
+            border-radius: 40px;
+            width: fit-content;
+            border: 1px solid rgba(100, 150, 255, 0.3);
+            animation: typingBorder 2s infinite;
+        }
+
+        @keyframes typingBorder {
+            0%, 100% { border-color: rgba(100, 150, 255, 0.3); }
+            50% { border-color: rgba(180, 130, 255, 0.6); }
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 6px;
+        }
+
+        .typing-dots span {
+            width: 8px;
+            height: 8px;
+            background: #8fb4ff;
+            border-radius: 50%;
+            display: inline-block;
+            animation: typingWave 1.2s infinite ease-in-out;
+        }
+
+        .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typingWave {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.6; }
+            30% { transform: translateY(-12px); opacity: 1; background: white; box-shadow: 0 0 20px white; }
+        }
+
+        .input-area {
+            padding: 24px 32px 32px;
+            border-top: 1px solid rgba(255, 255, 255, 0.03);
+            display: flex;
+            gap: 16px;
+            align-items: flex-end;
+            position: relative;
+        }
+
+        .input-glow {
+            position: absolute;
+            bottom: 30px;
+            left: 32px;
+            right: 32px;
+            height: 60px;
+            background: radial-gradient(ellipse at 50% 0%, rgba(100, 150, 255, 0.4), transparent 80%);
+            filter: blur(30px);
+            pointer-events: none;
+            animation: inputGlow 3s infinite;
+        }
+
+        @keyframes inputGlow {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.8; }
+        }
+
+        .input-wrapper {
+            flex: 1;
+            position: relative;
+        }
+
+        .input-field {
+            width: 100%;
+            background: rgba(15, 18, 35, 0.7);
+            backdrop-filter: blur(10px);
+            border: 2px solid #2e3d65;
+            border-radius: 34px;
+            padding: 18px 28px;
+            color: white;
+            font-size: 1rem;
+            resize: none;
+            max-height: 150px;
+            font-family: inherit;
+            transition: all 0.3s;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #6f8eff;
+            box-shadow: 0 0 50px rgba(111, 142, 255, 0.5);
+            transform: translateY(-2px);
+        }
+
+        .input-field::placeholder {
+            color: #5f79b0;
+            transition: all 0.3s;
+        }
+
+        .input-field:focus::placeholder {
+            opacity: 0.3;
+            transform: translateX(15px);
+        }
+
+        .send-btn {
+            width: 64px;
+            height: 64px;
+            border-radius: 32px;
+            background: linear-gradient(145deg, #2e4172, #1b2645);
+            border: 2px solid #4f6bb0;
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            box-shadow: 0 0 30px #3f5b9f;
+            animation: sendPulse 3s infinite;
+        }
+
+        @keyframes sendPulse {
+            0%, 100% { box-shadow: 0 0 30px #3f5b9f; transform: scale(1); }
+            50% { box-shadow: 0 0 60px #8f7fff; transform: scale(1.05); }
+        }
+
+        .send-btn:hover {
+            transform: scale(1.1) rotate(5deg);
+            background: linear-gradient(145deg, #3f5bb0, #2f3f7a);
+            border-color: #8fb4ff;
+            box-shadow: 0 0 80px #8f7fff;
+        }
+
+        /* Scrollbar */
+        .messages::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .messages::-webkit-scrollbar-track {
+            background: #141c30;
+            border-radius: 10px;
+        }
+
+        .messages::-webkit-scrollbar-thumb {
+            background: linear-gradient(#4f6bb0, #8f7fff);
+            border-radius: 10px;
+            box-shadow: 0 0 20px #5f8eff;
+        }
+    </style>
+</head>
+<body>
+    <div class="universe">
+        <div class="nebula"></div>
+        <div class="stars" id="stars"></div>
+        <div class="light-wave" style="top: 20%;"></div>
+        <div class="light-wave" style="top: 50%; animation-delay: -5s; opacity: 0.2;"></div>
+        <div class="light-wave" style="top: 80%; animation-delay: -10s; opacity: 0.15;"></div>
+        <div class="pulse-ring" style="top: 30%; left: 20%;"></div>
+        <div class="pulse-ring" style="top: 70%; left: 70%; animation-delay: -2s;"></div>
+    </div>
+
+    <div class="app">
+        <div class="header">
+            <div class="avatar-wrapper">
+                <div class="avatar-ring"></div>
+                <div class="avatar">✨</div>
+            </div>
+            <div>
+                <div class="title-glow">NOVA</div>
+                <div class="status">
+                    <span class="status-dot"></span>
+                    <span>connecté</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="messages" id="messages">
+            <div class="welcome-card" id="welcomeCard">
+                <h2>Bonjour</h2>
+                <p>Comment puis-je vous aider ?</p>
+            </div>
+        </div>
+
+        <div class="input-area">
+            <div class="input-glow"></div>
+            <div class="input-wrapper">
+                <textarea class="input-field" id="userInput" placeholder="Écrivez votre message..." rows="1"></textarea>
+            </div>
+            <button class="send-btn" id="sendBtn">→</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script>
+        const GROQ_API_KEY = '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';
+        const API_URL = 'https://api.groq.com/openai/v1/chat/completions';
+        const MODEL = 'llama-3.3-70b-versatile';
+
+        const messagesContainer = document.getElementById('messages');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const welcomeCard = document.getElementById('welcomeCard');
+        const starsContainer = document.getElementById('stars');
+
+        for (let i = 0; i < 300; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.top = Math.random() * 100 + '%';
+            star.style.width = (Math.random() * 3 + 1) + 'px';
+            star.style.height = star.style.width;
+            star.style.animationDelay = Math.random() * 5 + 's';
+            star.style.animationDuration = (Math.random() * 3 + 2) + 's';
+            starsContainer.appendChild(star);
+        }
+
+        for (let i = 0; i < 50; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.animationDelay = Math.random() * 10 + 's';
+            particle.style.animationDuration = (Math.random() * 15 + 15) + 's';
+            document.querySelector('.universe').appendChild(particle);
+        }
+
+        userInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = (this.scrollHeight) + 'px';
+        });
+
+        async function copyText(text, button) {
+            try {
+                await navigator.clipboard.writeText(text);
+                button.textContent = '✓';
+                button.classList.add('copied');
+                
+                setTimeout(() => {
+                    button.textContent = '📋';
+                    button.classList.remove('copied');
+                }, 2000);
+            } catch (err) {
+                console.error('Erreur de copie:', err);
+                button.textContent = '❌';
+                setTimeout(() => {
+                    button.textContent = '📋';
+                }, 2000);
+            }
+        }
+
+        function addMessage(content, isUser = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'ai'}`;
+            
+            const avatar = isUser ? '👤' : '✨';
+            const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            
+            const formattedContent = isUser ? content : marked.parse(content);
+            
+            if (!isUser) {
+                messageDiv.innerHTML = `
+                    <div class="msg-avatar">${avatar}</div>
+                    <div class="message-wrapper">
+                        <button class="copy-button">📋 copier</button>
+                        <div class="msg-content">
+                            ${formattedContent}
+                            <div class="timestamp">${time}</div>
+                        </div>
+                    </div>
+                `;
+              
+                const copyBtn = messageDiv.querySelector('.copy-button');
+                copyBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    copyText(content, copyBtn);
+                });
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="msg-avatar">${avatar}</div>
+                    <div class="msg-content">
+                        ${formattedContent}
+                        <div class="timestamp">${time}</div>
+                    </div>
+                `;
+            }
+            
+            messagesContainer.appendChild(messageDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+
+        function showThinking() {
+            const thinkingDiv = document.createElement('div');
+            thinkingDiv.className = 'typing-indicator';
+            thinkingDiv.id = 'thinkingIndicator';
+            thinkingDiv.innerHTML = `
+                <span>NOVA réfléchit...</span>
+                <div class="typing-dots">
+                    <span></span><span></span><span></span>
+                </div>
+            `;
+            messagesContainer.appendChild(thinkingDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function hideThinking() {
+            const indicator = document.getElementById('thinkingIndicator');
+            if (indicator) indicator.remove();
+        }
+
+
+        async function queryGroq(message) {
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${GROQ_API_KEY}`
+                    },
+                    body: JSON.stringify({
+                        model: MODEL,
+                        messages: [
+                            { 
+                                role: 'system', 
+                                content: 'Tu es un assistant créé par NTH. Tu es utile, précis et tu réponds toujours de façon élégante. Utilise le markdown pour formater tes réponses : **gras** pour insister, ## pour les titres, etc.' 
+                            },
+                            { role: 'user', content: message }
+                        ],
+                        temperature: 0.7,
+                        max_tokens: 800
+                    })
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.error?.message || 'Erreur inconnue');
+                }
+
+                const data = await response.json();
+                return data.choices[0].message.content;
+            } catch (error) {
+                console.error('Erreur:', error);
+                return "**Désolé**, je n'arrive pas à répondre pour le moment. Réessaie dans un instant.";
+            }
+        }
+
+
+        async function handleSend() {
+            const message = userInput.value.trim();
+            if (!message) return;
+
+            if (welcomeCard) welcomeCard.style.display = 'none';
+
+            addMessage(message, true);
+            
+            userInput.value = '';
+            userInput.style.height = 'auto';
+
+            showThinking();
+
+            const response = await queryGroq(message);
+
+            hideThinking();
+            addMessage(response, false);
+        }
+
+
+        sendBtn.addEventListener('click', handleSend);
+        
+        userInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                handleSend();
+            }
+        });
+    </script>
+</body>
+</html>
